@@ -1,0 +1,51 @@
+/* Основной стиль панели Poland UI (эффект прозрачного стекла без теней) */
+.xfce4-panel {
+    background-color: rgba(20, 20, 26, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* Кнопки открытых окон и приложений на панели */
+.xfce4-panel button {
+    background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    box-shadow: none;
+    color: #f0f0f5;
+    margin: 3px 2px;
+    padding: 2px 8px;
+    transition: background-color 150ms ease;
+}
+
+/* Подсветка кнопки при наведении мыши */
+.xfce4-panel button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+}
+
+/* Активное окно или нажатая кнопка (фирменный красный акцент) */
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+    background-color: rgba(220, 20, 60, 0.85);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+/* Всплывающие меню и панель уведомлений */
+menu,
+.menu {
+    background-color: rgba(24, 24, 30, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    box-shadow: none;
+    color: #ffffff;
+    padding: 4px;
+}
+
+menuitem:hover {
+    background-color: #dc143c;
+    border-radius: 8px;
+    color: #ffffff;
+}
