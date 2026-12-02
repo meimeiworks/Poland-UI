@@ -14,6 +14,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap debian-archive-keyring python3-pil
+          # Исправляем встроенный баг live-build в Ubuntu со сломанным зеркалом
+          sudo grep -rl "http://debian.org" /usr/lib/live/build /usr/share/live/build 2>/dev/null | xargs -r sudo sed -i 's|http://debian.org|http://debian.org|g'
 
       - name: Подготовка конфигурации Poland UI
         run: |
@@ -23,12 +25,9 @@ jobs:
             --distribution bookworm \
             --debian-installer live \
             --archive-areas "main contrib non-free non-free-firmware" \
-            --mirror-bootstrap "http://debian.org" \
-            --mirror-chroot "http://debian.org" \
-            --mirror-binary "http://debian.org" \
-            --parent-mirror-bootstrap "http://debian.org" \
-            --parent-mirror-chroot "http://debian.org" \
-            --parent-mirror-binary "http://debian.org" \
+            --mirror-bootstrap "http://debian.org/" \
+            --mirror-chroot "http://debian.org/" \
+            --mirror-binary "http://debian.org/" \
             --security false \
             --iso-application "Poland UI" \
             --iso-volume "POLAND_UI" \
