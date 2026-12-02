@@ -1,0 +1,19 @@
+# Задаём тёмный фон экрана загрузки (значения RGB от 0 до 1)
+Window.SetBackgroundTopColor(0.06, 0.06, 0.08);
+Window.SetBackgroundBottomColor(0.03, 0.03, 0.04);
+
+# Загружаем ваш нарисованный логотип и ставим его ровно по центру
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 20);
+
+# Плавная анимация появления и лёгкого пульсирования логотипа
+progress = 0;
+fun refresh_callback () {
+    progress++;
+    opacity = 0.55 + 0.45 * Math.Sin(progress * 0.07);
+    logo.sprite.SetOpacity(opacity);
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
