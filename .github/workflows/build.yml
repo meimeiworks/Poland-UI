@@ -30,7 +30,6 @@ jobs:
             --parent-mirror-chroot "http://debian.org" \
             --parent-mirror-binary "http://debian.org" \
             --security false \
-            --updates false \
             --iso-application "Poland UI" \
             --iso-volume "POLAND_UI" \
             --bootappend-live "boot=live components locales=ru_RU.UTF-8 keyboard-layouts=us,ru keyboard-options=grp:alt_shift_toggle quiet splash"
