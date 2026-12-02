@@ -1,0 +1,111 @@
+name: Build Poland UI ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачивание файлов из репозитория
+        uses: actions/checkout@v4
+
+      - name: Установка инструментов сборки
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build python3-pil
+
+      - name: Подготовка конфигурации Poland UI
+        run: |
+          mkdir -p build && cd build
+          lb config \
+            --distribution bookworm \
+            --debian-installer live \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --iso-application "Poland UI" \
+            --iso-volume "POLAND_UI" \
+            --bootappend-live "boot=live components locales=ru_RU.UTF-8 keyboard-layouts=us,ru keyboard-options=grp:alt_shift_toggle quiet splash"
+
+          # 1. Подключаем ваш файл packages.list
+          mkdir -p config/package-lists
+          cp ../packages.list config/package-lists/poland-ui.list.chroot
+
+          # 2. Копируем тему панели Poland UI для всех новых пользователей
+          mkdir -p config/includes.chroot/etc/skel/.config/gtk-3.0
+          cp ../theme/poland-ui.css config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css
+
+          # 3. Копируем экран загрузки и проверяем наличие логотипа
+          mkdir -p config/includes.chroot/usr/share/plymouth/themes/poland-ui
+          sed 's/^#/\/\//g' ../assets/boot/poland-ui.script > config/includes.chroot/usr/share/plymouth/themes/poland-ui/poland-ui.script
+
+          if [ -f "../assets/boot/logo.png" ]; then
+            cp ../assets/boot/logo.png config/includes.chroot/usr/share/plymouth/themes/poland-ui/logo.png
+          else
+            python3 -c '
+          from PIL import Image, ImageDraw
+          img = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
+          draw = ImageDraw.Draw(img)
+          draw.pieslice([20, 20, 220, 220], 180, 360, fill=(255, 255, 255, 255))
+          draw.pieslice([20, 20, 220, 220], 0, 180, fill=(220, 20, 60, 255))
+          img.save("config/includes.chroot/usr/share/plymouth/themes/poland-ui/logo.png")
+          '
+          fi
+
+          # 4. Копируем ваши обои, если они загружены в репозиторий
+          mkdir -p config/includes.chroot/usr/share/backgrounds/poland-ui
+          if [ -f "../assets/wallpapers/default.png" ]; then
+            cp ../assets/wallpapers/default.png config/includes.chroot/usr/share/backgrounds/poland-ui/default.png
+          fi
+
+          # 5. Системный скрипт финальной настройки образа
+          mkdir -p config/hooks/live
+          cat << 'EOF' > config/hooks/live/01-poland-ui.hook.chroot
+          #!/bin/bash
+          set -e
+
+          echo "Poland UI 1.0" > /etc/issue
+          sed -i 's/PRETTY_NAME=".*"/PRETTY_NAME="Poland UI"/' /etc/os-release
+
+          # Оптимизация zram для 4 ГБ ОЗУ
+          echo -e "ALGO=zstd\nPERCENT=50" > /etc/default/zramswap
+
+          # Раскладка EN/RU по Alt+Shift
+          mkdir -p /etc/X11/xorg.conf.d
+          cat << 'XORG' > /etc/X11/xorg.conf.d/00-keyboard.conf
+          Section "InputClass"
+              Identifier "system-keyboard"
+              MatchIsKeyboard "on"
+              Option "XkbLayout" "us,ru"
+              Option "XkbOptions" "grp:alt_shift_toggle"
+          EndSection
+          XORG
+
+          # Регистрация темы Plymouth
+          cat << 'PLY' > /usr/share/plymouth/themes/poland-ui/poland-ui.plymouth
+          [Plymouth Theme]
+          Name=Poland UI
+          Description=Boot splash for Poland UI
+          ModuleName=script
+
+          [script]
+          ImageDir=/usr/share/plymouth/themes/poland-ui
+          ScriptFile=/usr/share/plymouth/themes/poland-ui/poland-ui.script
+          PLY
+
+          update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/poland-ui/poland-ui.plymouth 100
+          update-alternatives --set default.plymouth /usr/share/plymouth/themes/poland-ui/poland-ui.plymouth
+          update-initramfs -u
+          EOF
+          chmod +x config/hooks/live/01-poland-ui.hook.chroot
+
+      - name: Сборка ISO образа
+        run: |
+          cd build
+          sudo lb build
+          mv live-image-amd64.hybrid.iso ../Poland-UI.iso
+
+      - name: Публикация готового ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: Poland-UI-ISO
+          path: Poland-UI.iso
