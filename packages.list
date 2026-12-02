@@ -1,0 +1,20 @@
+# Графическая оболочка и дисплейный менеджер
+xfce4
+xfce4-goodies
+lightdm
+
+# Экран загрузки (Plymouth)
+plymouth
+plymouth-themes
+
+# Оптимизация памяти под 4 ГБ ОЗУ и драйверы AMD Vega 3
+zram-tools
+firmware-amd-graphics
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# Базовые программы
+firefox-esr
+network-manager-gnome
+pulseaudio
+pavucontrol
